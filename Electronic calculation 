@@ -1,0 +1,36 @@
+import json
+
+# Step 1: Open and load the components.json database
+with open("components.json", "r") as file:
+    components = json.load(file)
+
+# Step 2: Ask the user for the part number
+part = (
+    input("Enter the part number (e.g. BC547, NE555, 1N4007): ").strip().upper()
+)
+
+# Step 3: Look up the part and display the details
+if part in components:
+    info = components[part]
+
+    print("\n" + "=" * 45)
+    print("Name    :", info["name"])
+    print("Category:", info["category"])
+    print("Package :", info["package"])
+    print("Specs   :", info["specs"])
+    print("Notes   :", info["notes"])
+
+    # If it is a diode, print the text pinout
+    if "pinout" in info:
+        print("Pinout  :", info["pinout"])
+
+    # If it is a transistor or IC, print the diagram
+    if "diagram" in info:
+        print("\nPINOUT DIAGRAM:")
+        for line in info["diagram"]:
+            print(line)
+
+    print("=" * 45)
+
+else:
+    print(f"\n[!] Sorry, '{part}' was not found in the database.")
