@@ -1,0 +1,479 @@
+[{
+  "1N4007": {
+    "name": "1N4001 - 1N4007 Silicon Rectifier Diode",
+    "category": "Diodes & Optoelectronics",
+    "package": "2-Lead Axial (DO-41)",
+    "specs": "V_RRM: 50V–1000V (1000V for 1N4007), I_F(avg): 1A, V_F: ~1.1V",
+    "pinout": "2-lead; silver band indicates the Cathode (-)",
+    "notes": "Mains rectification, reverse-polarity protection, inductive flyback clamping."
+  },
+  "": {
+    "name": "1N4148 Silicon Switching / Signal Diode",
+    "category": "Diodes & Optoelectronics",
+    "package": "2-Lead Glass Axial (DO-35)",
+    "specs": "V_RRM: 100V, I_F: 200–300mA, t_rr: ~4ns, V_F: ~1V at 10mA",
+    "pinout": "2-lead; black band indicates the Cathode (-)",
+    "notes": "High-speed small-signal switching, signal detection, logic gating, and clamping."
+  },
+  "1N5819": {
+    "name": "1N5819 Schottky Barrier Diode",
+    "category": "Diodes & Optoelectronics",
+    "package": "2-Lead Axial (DO-41)",
+    "specs": "V_RRM: 40V, I_F(avg): 1A, Low V_F: ~0.45V–0.6V",
+    "pinout": "2-lead; cathode band indicates Cathode (-)",
+    "notes": "Low forward drop prevents power loss in battery/solar supplies and DC-DC converters."
+  },
+  "1N47XX": {
+    "name": "1N47xx Series Zener Diodes (1N4728A–1N4744A)",
+    "category": "Diodes & Optoelectronics",
+    "package": "2-Lead Axial (DO-41)",
+    "specs": "Power: 1W, Zener Voltage (V_Z): 3.3V to 15V (+/-5% tolerance)",
+    "pinout": "2-lead; band indicates the Cathode (-)",
+    "notes": "Operates in reverse breakdown for shunt regulation, voltage references, and MCU overvoltage clamping."
+  },
+  "LED": {
+    "name": "5mm Standard LED",
+    "category": "Diodes & Optoelectronics",
+    "package": "2-Lead 5mm Radial",
+    "specs": "I_F(typ): 20mA (30mA max); V_F: Red~2.0V, Green~2.2V, Blue/White~3.2V",
+    "pinout": "Long leg = Anode (+), Flat edge / Short leg = Cathode (-)",
+    "notes": "Always requires a series current-limiting resistor: R = (V_supply - V_F) / I_F."
+  },
+  "BC547": {
+    "name": "BC547 General Purpose NPN Transistor",
+    "category": "Bipolar Junction Transistors (BJT)",
+    "package": "TO-92",
+    "specs": "V_CEO: 45V, I_C: 100mA, P_tot: 500mW, Gain (hFE): 110–800",
+    "notes": "General-purpose small-signal amplifier and switch. Complementary PNP: BC557.",
+    "diagram": [
+      "       Flat Face (Front View)",
+      "           .-------.",
+      "          /         \\",
+      "         |   BC547   |",
+      "         '-----------'",
+      "             |  |  |",
+      "             1  2  3",
+      "             C  B  E",
+      "",
+      "   Pin 1 = Collector (C)",
+      "   Pin 2 = Base (B)",
+      "   Pin 3 = Emitter (E)"
+    ]
+  },
+  "BC557": {
+    "name": "BC557 General Purpose PNP Transistor",
+    "category": "Bipolar Junction Transistors (BJT)",
+    "package": "TO-92",
+    "specs": "V_CEO: -45V, I_C: -100mA, P_tot: 500mW, Gain (hFE): 125–800",
+    "notes": "Complement to BC547; used for high-side switching and push-pull output pairs.",
+    "diagram": [
+      "       Flat Face (Front View)",
+      "           .-------.",
+      "          /         \\",
+      "         |   BC557   |",
+      "         '-----------'",
+      "             |  |  |",
+      "             1  2  3",
+      "             C  B  E",
+      "",
+      "   Pin 1 = Collector (C)",
+      "   Pin 2 = Base (B)",
+      "   Pin 3 = Emitter (E)"
+    ]
+  },
+  "2N3904": {
+    "name": "2N3904 General Purpose NPN Transistor",
+    "category": "Bipolar Junction Transistors (BJT)",
+    "package": "TO-92",
+    "specs": "V_CEO: 40V, I_C: 200mA, P_tot: 625mW, Gain (hFE): 100–300",
+    "notes": "NOTE: Pinout is REVERSED compared to BC547! Pin 1 is Emitter.",
+    "diagram": [
+      "       Flat Face (Front View)",
+      "           .-------.",
+      "          /         \\",
+      "         |  2N3904   |",
+      "         '-----------'",
+      "             |  |  |",
+      "             1  2  3",
+      "             E  B  C   <-- Reversed Pinout!",
+      "",
+      "   Pin 1 = Emitter (E)",
+      "   Pin 2 = Base (B)",
+      "   Pin 3 = Collector (C)"
+    ]
+  },
+  "2N3906": {
+    "name": "2N3906 General Purpose PNP Transistor",
+    "category": "Bipolar Junction Transistors (BJT)",
+    "package": "TO-92",
+    "specs": "V_CEO: -40V, I_C: -200mA, P_tot: 625mW, Gain (hFE): 100–300",
+    "notes": "Complement to 2N3904 for push-pull drivers and high-side PNP switching.",
+    "diagram": [
+      "       Flat Face (Front View)",
+      "           .-------.",
+      "          /         \\",
+      "         |  2N3906   |",
+      "         '-----------'",
+      "             |  |  |",
+      "             1  2  3",
+      "             E  B  C",
+      "",
+      "   Pin 1 = Emitter (E)",
+      "   Pin 2 = Base (B)",
+      "   Pin 3 = Collector (C)"
+    ]
+  },
+  "2N2222A": {
+    "name": "2N2222A / PN2222A High-Current NPN Transistor",
+    "category": "Bipolar Junction Transistors (BJT)",
+    "package": "TO-18 (Metal Can) or TO-92 (PN2222A)",
+    "specs": "V_CEO: 40V, I_C: 600mA, P_tot: 500mW, Gain (hFE): 100–300",
+    "notes": "Handles up to 600mA; ideal for driving 5V/12V relays, solenoids, buzzers, and small DC motors.",
+    "diagram": [
+      "       Flat Face (Front View)",
+      "           .-------.",
+      "          /         \\",
+      "         |  PN2222   |",
+      "         '-----------'",
+      "             |  |  |",
+      "             1  2  3",
+      "             E  B  C",
+      "",
+      "   Pin 1 = Emitter (E), Pin 2 = Base (B), Pin 3 = Collector (C)"
+    ]
+  },
+  "BD139": {
+    "name": "BD139 Medium-Power NPN Transistor",
+    "category": "Bipolar Junction Transistors (BJT)",
+    "package": "TO-126",
+    "specs": "V_CEO: 80V, I_C: 1.5A, P_tot: 12.5W, Gain (hFE): 40–250",
+    "notes": "Medium-power driver and audio amplifier output stage. Complementary to BD140.",
+    "diagram": [
+      "       Front Face (Metal Back)",
+      "          +-----------+",
+      "          |   [ o ]   |",
+      "          |   BD139   |",
+      "          +-----------+",
+      "            |   |   |",
+      "            1   2   3",
+      "            E   C   B",
+      "",
+      "   Pin 1 = Emitter (E)",
+      "   Pin 2 = Collector (C)",
+      "   Pin 3 = Base (B)"
+    ]
+  },
+  "TIP120": {
+    "name": "TIP120 NPN Darlington Power Transistor",
+    "category": "Bipolar Junction Transistors (BJT)",
+    "package": "TO-220",
+    "specs": "V_CEO: 60V, I_C: 5A, P_tot: 65W, Gain (hFE): >= 1000",
+    "notes": "Extremely high gain Darlington pair. Switches high currents directly from low-current logic pins.",
+    "diagram": [
+      "       Front View (Metal Tab Behind)",
+      "          +-------------+",
+      "          |    [ o ]    |",
+      "          |   TIP120    |",
+      "          +-------------+",
+      "             |   |   |",
+      "             1   2   3",
+      "             B   C   E",
+      "",
+      "   Pin 1 = Base (B)",
+      "   Pin 2 = Collector (C)",
+      "   Pin 3 = Emitter (E)"
+    ]
+  },
+  "2N5457": {
+    "name": "2N5457 N-Channel JFET",
+    "category": "Field-Effect Transistors (FET)",
+    "package": "TO-92",
+    "specs": "V_DS: 25V, I_DSS: 1–5mA, Depletion Mode, V_GS(off): -0.5V to -6.0V",
+    "notes": "High input impedance buffers, preamplifiers, and analog audio input stages.",
+    "diagram": [
+      "       Flat Face (Front View)",
+      "           .-------.",
+      "          /         \\",
+      "         |  2N5457   |",
+      "         '-----------'",
+      "             |  |  |",
+      "             1  2  3",
+      "             D  S  G",
+      "",
+      "   Pin 1 = Drain (D)",
+      "   Pin 2 = Source (S)",
+      "   Pin 3 = Gate (G)"
+    ]
+  },
+  "2N7000": {
+    "name": "2N7000 N-Channel Small-Signal MOSFET",
+    "category": "Field-Effect Transistors (FET)",
+    "package": "TO-92",
+    "specs": "V_DS: 60V, I_D: 200mA, R_DS(on): 5 Ohms at 10V, V_GS(th): 0.8V–3V",
+    "notes": "Low-current switching and logic-level voltage translation (e.g. 3.3V <-> 5V I2C buffers).",
+    "diagram": [
+      "       Flat Face (Front View)",
+      "           .-------.",
+      "          /         \\",
+      "         |  2N7000   |",
+      "         '-----------'",
+      "             |  |  |",
+      "             1  2  3",
+      "             S  G  D",
+      "",
+      "   Pin 1 = Source (S)",
+      "   Pin 2 = Gate (G)",
+      "   Pin 3 = Drain (D)"
+    ]
+  },
+  "IRF540N": {
+    "name": "IRF540N N-Channel Power MOSFET",
+    "category": "Field-Effect Transistors (FET)",
+    "package": "TO-220",
+    "specs": "V_DS: 100V, I_D: 33A, R_DS(on): 44 mOhms, V_GS(th): 2V–4V",
+    "notes": "Standard power MOSFET. Requires ~10V gate drive to turn ON fully. Not recommended for direct 3.3V/5V MCU drive.",
+    "diagram": [
+      "       Front View (Metal Tab Behind)",
+      "          +-------------+",
+      "          |    [ o ]    |",
+      "          |   IRF540N   |",
+      "          +-------------+",
+      "             |   |   |",
+      "             1   2   3",
+      "             G   D   S",
+      "",
+      "   Pin 1 = Gate (G)",
+      "   Pin 2 = Drain (D)",
+      "   Pin 3 = Source (S)"
+    ]
+  },
+  "IRLZ44N": {
+    "name": "IRLZ44N Logic-Level N-Channel Power MOSFET",
+    "category": "Field-Effect Transistors (FET)",
+    "package": "TO-220",
+    "specs": "V_DS: 55V, I_D: 47A, R_DS(on): 22 mOhms, V_GS(th): 1V–2V",
+    "notes": "Logic-Level Gate! Turns fully ON directly with 3.3V or 5V microcontroller GPIO signals.",
+    "diagram": [
+      "       Front View (Metal Tab Behind)",
+      "          +-------------+",
+      "          |    [ o ]    |",
+      "          |   IRLZ44N   |",
+      "          +-------------+",
+      "             |   |   |",
+      "             1   2   3",
+      "             G   D   S",
+      "",
+      "   Pin 1 = Gate (G)",
+      "   Pin 2 = Drain (D)",
+      "   Pin 3 = Source (S)"
+    ]
+  },
+  "LM741": {
+    "name": "LM741 Classic Single Operational Amplifier",
+    "category": "Linear & Analog ICs",
+    "package": "DIP-8",
+    "specs": "Supply: +/-5V to +/-18V, GBW: 1MHz, Slew Rate: 0.5V/us",
+    "notes": "Classic op-amp for learning. Output cannot swing to supply rails.",
+    "diagram": [
+      "             DIP-8 Top View",
+      "               +--( _ )--+",
+      "     Offset -- | 1     8 | -- NC (No Connect)",
+      "     IN (-) -- | 2     7 | -- V+ (+Supply)",
+      "     IN (+) -- | 3     6 | -- OUTPUT",
+      "    V- (V-) -- | 4     5 | -- Offset Null",
+      "               +---------+"
+    ]
+  },
+  "LM358": {
+    "name": "LM358 Dual Operational Amplifier",
+    "category": "Linear & Analog ICs",
+    "package": "DIP-8",
+    "specs": "Supply: 3V–32V (Single supply) or +/-1.5V to +/-16V, GBW: 1MHz",
+    "notes": "Contains 2 independent op-amps. Can operate from a single battery supply; output swings down to 0V (ground).",
+    "diagram": [
+      "             DIP-8 Top View",
+      "               +--( _ )--+",
+      "      OUT A -- | 1     8 | -- VCC+",
+      "     IN A - -- | 2     7 | -- OUT B",
+      "     IN A + -- | 3     6 | -- IN B -",
+      "      GND   -- | 4     5 | -- IN B +",
+      "               +---------+"
+    ]
+  },
+  "NE555": {
+    "name": "NE555 Precision Timer IC",
+    "category": "Linear & Analog ICs",
+    "package": "DIP-8",
+    "specs": "Supply: 4.5V–16V, Output drive: Sink/source up to 200mA",
+    "notes": "Standard IC for astable oscillators, monostable timers, delays, and PWM.",
+    "diagram": [
+      "             DIP-8 Top View",
+      "               +--( _ )--+",
+      "        GND -- | 1     8 | -- VCC",
+      "    TRIGGER -- | 2     7 | -- DISCHARGE",
+      "     OUTPUT -- | 3     6 | -- THRESHOLD",
+      "      RESET -- | 4     5 | -- CONTROL VOLTAGE",
+      "               +---------+"
+    ]
+  },
+  "7805": {
+    "name": "7805 (+5V Linear Voltage Regulator)",
+    "category": "Linear & Analog ICs",
+    "package": "TO-220",
+    "specs": "Input: 7V–35V, Fixed Output: +5V (+/-4%), Max Current: 1A",
+    "notes": "Steps down DC voltage to 5V. Requires input (0.33uF) and output (0.1uF) capacitors. Use a heatsink for high loads.",
+    "diagram": [
+      "       Front View (Metal Tab Behind)",
+      "          +-------------+",
+      "          |    [ o ]    |",
+      "          |    7805     |",
+      "          +-------------+",
+      "             |   |   |",
+      "             1   2   3",
+      "            IN  GND OUT",
+      "",
+      "   Pin 1 = Input Voltage (7V - 35V)",
+      "   Pin 2 = Ground",
+      "   Pin 3 = Output (+5V Fixed)"
+    ]
+  },
+  "7905": {
+    "name": "7905 (-5V Negative Voltage Regulator)",
+    "category": "Linear & Analog ICs",
+    "package": "TO-220",
+    "specs": "Input: Negative input, Fixed Output: -5V, Max Current: 1A",
+    "notes": "CAUTION: Pinout is DIFFERENT from 7805! Pin 1 is Ground, Pin 2 is Input.",
+    "diagram": [
+      "       Front View (Metal Tab Behind)",
+      "          +-------------+",
+      "          |    [ o ]    |",
+      "          |    7905     |",
+      "          +-------------+",
+      "             |   |   |",
+      "             1   2   3",
+      "            GND  IN OUT   <-- Different from 7805!",
+      "",
+      "   Pin 1 = Ground",
+      "   Pin 2 = Input (-7V to -35V)",
+      "   Pin 3 = Output (-5V Fixed)"
+    ]
+  },
+  "LM317": {
+    "name": "LM317 Adjustable Positive Linear Regulator",
+    "category": "Linear & Analog ICs",
+    "package": "TO-220",
+    "specs": "Input: V_out + 3V up to 40V, Output: 1.25V–37V adjustable, Max Current: 1.5A",
+    "notes": "Output voltage set via two external resistors: V_out = 1.25 * (1 + R2/R1).",
+    "diagram": [
+      "       Front View (Metal Tab Behind)",
+      "          +-------------+",
+      "          |    [ o ]    |",
+      "          |    LM317    |",
+      "          +-------------+",
+      "             |   |   |",
+      "             1   2   3",
+      "            ADJ OUT  IN",
+      "",
+      "   Pin 1 = Adjust (ADJ)",
+      "   Pin 2 = Output (V_out)",
+      "   Pin 3 = Input (V_in)"
+    ]
+  },
+  "LM35": {
+    "name": "LM35 Precision Centigrade Temperature Sensor",
+    "category": "Linear & Analog ICs",
+    "package": "TO-92",
+    "specs": "Supply: 4V–30V, Output scale: 10mV / degree Celsius (-55C to +150C)",
+    "notes": "Linear analog output (e.g. 250mV at 25°C). Plugs directly into an Arduino analog ADC pin.",
+    "diagram": [
+      "       Flat Face (Front View)",
+      "           .-------.",
+      "          /         \\",
+      "         |   LM35    |",
+      "         '-----------'",
+      "             |  |  |",
+      "             1  2  3",
+      "           +Vs Vout GND",
+      "",
+      "   Pin 1 = +Vs (4V - 30V)",
+      "   Pin 2 = Vout (Analog Output)",
+      "   Pin 3 = Ground (GND)"
+    ]
+  },
+  "7400": {
+    "name": "7400 Quad 2-Input NAND Gate",
+    "category": "Digital Logic ICs (74xx)",
+    "package": "DIP-14",
+    "specs": "Supply: 5V (+/-5%), Pin 14 = VCC, Pin 7 = GND",
+    "notes": "Universal logic gate. Pin layout: Inputs (1,2)->Out(3), Inputs (4,5)->Out(6).",
+    "diagram": [
+      "               DIP-14 Top View",
+      "                 +--( _ )--+",
+      "       Gate 1A - | 1    14 | - VCC (+5V)",
+      "       Gate 1B - | 2    13 | - Gate 4B",
+      "      OUT 1Y   - | 3    12 | - Gate 4A",
+      "       Gate 2A - | 4    11 | - OUT 4Y",
+      "       Gate 2B - | 5    10 | - Gate 3B",
+      "      OUT 2Y   - | 6     9 | - Gate 3A",
+      "           GND - | 7     8 | - OUT 3Y",
+      "                 +---------+"
+    ]
+  },
+  "7408": {
+    "name": "7408 Quad 2-Input AND Gate",
+    "category": "Digital Logic ICs (74xx)",
+    "package": "DIP-14",
+    "specs": "Supply: 5V (+/-5%), Pin 14 = VCC, Pin 7 = GND",
+    "notes": "Output is HIGH (1) only when both inputs are 1. Same pin layout as 7400.",
+    "diagram": [
+      "               DIP-14 Top View",
+      "                 +--( _ )--+",
+      "       Gate 1A - | 1    14 | - VCC (+5V)",
+      "       Gate 1B - | 2    13 | - Gate 4B",
+      "      OUT 1Y   - | 3    12 | - Gate 4A",
+      "       Gate 2A - | 4    11 | - OUT 4Y",
+      "       Gate 2B - | 5    10 | - Gate 3B",
+      "      OUT 2Y   - | 6     9 | - Gate 3A",
+      "           GND - | 7     8 | - OUT 3Y",
+      "                 +---------+"
+    ]
+  },
+  "7432": {
+    "name": "7432 Quad 2-Input OR Gate",
+    "category": "Digital Logic ICs (74xx)",
+    "package": "DIP-14",
+    "specs": "Supply: 5V (+/-5%), Pin 14 = VCC, Pin 7 = GND",
+    "notes": "Output is HIGH (1) if either input is 1.",
+    "diagram": [
+      "               DIP-14 Top View",
+      "                 +--( _ )--+",
+      "       Gate 1A - | 1    14 | - VCC (+5V)",
+      "       Gate 1B - | 2    13 | - Gate 4B",
+      "      OUT 1Y   - | 3    12 | - Gate 4A",
+      "       Gate 2A - | 4    11 | - OUT 4Y",
+      "       Gate 2B - | 5    10 | - Gate 3B",
+      "      OUT 2Y   - | 6     9 | - Gate 3A",
+      "           GND - | 7     8 | - OUT 3Y",
+      "                 +---------+"
+    ]
+  },
+  "7404": {
+    "name": "7404 Hex Inverter (NOT Gates)",
+    "category": "Digital Logic ICs (74xx)",
+    "package": "DIP-14",
+    "specs": "Supply: 5V (+/-5%), Pin 14 = VCC, Pin 7 = GND",
+    "notes": "Contains six independent inverting gates: 1->2, 3->4, 5->6, 9->8, 11->10, 13->12.",
+    "diagram": [
+      "               DIP-14 Top View",
+      "                 +--( _ )--+",
+      "         IN 1  - | 1    14 | - VCC (+5V)",
+      "        OUT 1  - | 2    13 | - IN 6",
+      "         IN 2  - | 3    12 | - OUT 6",
+      "        OUT 2  - | 4    11 | - IN 5",
+      "         IN 3  - | 5    10 | - OUT 5",
+      "        OUT 3  - | 6     9 | - IN 4",
+      "          GND  - | 7     8 | - OUT 4",
+      "                 +---------+"
+    ]
+  }
+}]
