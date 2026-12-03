@@ -1,0 +1,445 @@
+{"""Basic Electronics Calculator
+
+An interactive, dependency-free calculator for component lookup, passive-value
+decoding, resistor networks, LEDs, RC circuits, and Arduino load switches.
+Place components.json beside this script.  If it is not present, the program
+also tries the original project location supplied with this exercise.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+from pathlib import Path
+
+
+DATABASE_NAME = "components.json"
+FALLBACK_DATABASE = Path(r"C:\learning python\Electronicalc\components.json")
+
+COLOR_DIGITS = {
+    "black": 0, "brown": 1, "red": 2, "orange": 3, "yellow": 4,
+    "green": 5, "blue": 6, "violet": 7, "grey": 8, "gray": 8, "white": 9,
+}
+COLOR_MULTIPLIERS = {**{colour: 10 ** digit for colour, digit in COLOR_DIGITS.items()},
+                     "gold": 0.1, "silver": 0.01}
+COLOR_TOLERANCES = {
+    "brown": "±1%", "red": "±2%", "green": "±0.5%", "blue": "±0.25%",
+    "violet": "±0.1%", "grey": "±0.05%", "gray": "±0.05%",
+    "gold": "±5%", "silver": "±10%", "none": "±20%",
+}
+TOLERANCE_LETTERS = {"F": "±1%", "G": "±2%", "J": "±5%", "K": "±10%", "M": "±20%"}
+E12 = (1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2)
+
+
+def load_components() -> dict:
+    """Load the component database from beside this script, if available."""
+    candidates = (Path(__file__).with_name(DATABASE_NAME), FALLBACK_DATABASE)
+    for path in candidates:
+        try:
+            with path.open(encoding="utf-8") as file:
+                data = json.load(file)
+            print(f"Component database loaded: {path}")
+            return data
+        except FileNotFoundError:
+            continue
+        except json.JSONDecodeError as error:
+            print(f"Warning: could not read {path}: {error}")
+    print("Warning: components.json was not found; component lookup is unavailable.")
+    return {}
+
+
+def positive_number(prompt: str, *, allow_zero: bool = False) -> float:
+    value = float(input(prompt))
+    if value < 0 or (value == 0 and not allow_zero):
+        raise ValueError("Enter a value greater than zero.")
+    return value
+
+
+def format_value(value: float, scales: tuple[tuple[float, str], ...]) -> str:
+    for factor, label in scales:
+        if abs(value) >= factor:
+            return f"{value / factor:.6g} {label}"
+    factor, label = scales[-1]
+    return f"{value / factor:.6g} {label}"
+
+
+def ohms(value: float) -> str:
+    return format_value(value, ((1e9, "GΩ"), (1e6, "MΩ"), (1e3, "kΩ"), (1, "Ω")))
+
+
+def capacitance_pf(value: float) -> str:
+    return format_value(value, ((1e6, "µF"), (1e3, "nF"), (1, "pF")))
+
+
+def inductance_uh(value: float) -> str:
+    return format_value(value, ((1e6, "H"), (1e3, "mH"), (1, "µH"), (1e-3, "nH")))
+
+
+# ---------- Component lookup ----------
+
+def component_lookup(components: dict) -> None:
+    if not components:
+        print("The component database is unavailable.")
+        return
+    query = input("Part number or name: ").strip().upper()
+    if not query:
+        print("Enter a part number or name.")
+        return
+
+    matches = [(part, info) for part, info in components.items()
+               if query == part.upper() or query in part.upper() or query in info.get("name", "").upper()]
+    if not matches:
+        print(f"No component matching '{query}' was found.")
+        return
+
+    for part, info in matches:
+        print("\n" + "=" * 54)
+        print(f"Part    : {part or '(unnamed entry)'}")
+        print(f"Name    : {info.get('name', 'Not listed')}")
+        print(f"Category: {info.get('category', 'Not listed')}")
+        print(f"Package : {info.get('package', 'Not listed')}")
+        print(f"Specs   : {info.get('specs', 'Not listed')}")
+        print(f"Notes   : {info.get('notes', 'Not listed')}")
+        if "pinout" in info:
+            print(f"Pinout  : {info['pinout']}")
+        if "diagram" in info:
+            print("\nPinout diagram:")
+            print("\n".join(info["diagram"]))
+        print("=" * 54)
+
+
+# ---------- Passive component value decoding ----------
+
+def decode_bands(raw_bands: list[str], digit_count: int) -> tuple[float, str]:
+    bands = [band.strip().lower() for band in raw_bands]
+    if len(bands) == digit_count + 1:
+        bands.append("none")
+    elif len(bands) != digit_count + 2:
+        raise ValueError(f"Expected {digit_count + 1} or {digit_count + 2} colour bands.")
+
+    digits, multiplier, tolerance = bands[:digit_count], bands[digit_count], bands[digit_count + 1]
+    if any(colour not in COLOR_DIGITS for colour in digits):
+        raise ValueError("One of the digit colours is invalid.")
+    if multiplier not in COLOR_MULTIPLIERS:
+        raise ValueError("The multiplier colour is invalid.")
+    if tolerance not in COLOR_TOLERANCES:
+        raise ValueError("The tolerance colour is invalid.")
+
+    number = 0
+    for colour in digits:
+        number = number * 10 + COLOR_DIGITS[colour]
+    return number * COLOR_MULTIPLIERS[multiplier], COLOR_TOLERANCES[tolerance]
+
+
+def decode_marking(code: str, *, r_notation: bool = False) -> tuple[float, str]:
+    code = code.strip().upper()
+    tolerance = "not given"
+    if code and code[-1] in TOLERANCE_LETTERS:
+        tolerance, code = TOLERANCE_LETTERS[code[-1]], code[:-1]
+    if r_notation and "R" in code:
+        try:
+            return float(code.replace("R", ".", 1)), tolerance
+        except ValueError as error:
+            raise ValueError("Invalid R notation; use a form such as 4R7.") from error
+    if len(code) != 3 or not code.isdigit():
+        raise ValueError("Enter a 3-digit code, optionally followed by F, G, J, K, or M.")
+    multiplier = {8: 0.01, 9: 0.1}.get(int(code[2]), 10 ** int(code[2]))
+    return int(code[:2]) * multiplier, tolerance
+
+
+def passive_decoder() -> None:
+    while True:
+        print("\n--- Passive Component Value Decoder ---")
+        print("1. Resistor colour bands (4 or 5 bands)")
+        print("2. Capacitor 3-digit marking (example: 104K)")
+        print("3. Capacitor colour bands")
+        print("4. Inductor marking (example: 471 or 4R7)")
+        print("5. Inductor colour bands")
+        print("0. Return to main menu")
+        choice = input("Choose: ").strip()
+        if choice == "0":
+            return
+        try:
+            if choice == "1":
+                bands = input("Bands, left to right (example: red violet orange gold): ").split()
+                value, tolerance = decode_bands(bands, 3 if len(bands) == 5 else 2)
+                print(f"Resistance: {ohms(value)} ({value:g} Ω), tolerance: {tolerance}")
+            elif choice == "2":
+                value, tolerance = decode_marking(input("Capacitor code: "))
+                print(f"Capacitance: {capacitance_pf(value)} ({value:g} pF), tolerance: {tolerance}")
+            elif choice == "3":
+                value, tolerance = decode_bands(input("Bands: ").split(), 2)
+                print(f"Capacitance: {capacitance_pf(value)} ({value:g} pF), tolerance: {tolerance}")
+            elif choice == "4":
+                value, tolerance = decode_marking(input("Inductor code: "), r_notation=True)
+                print(f"Inductance: {inductance_uh(value)} ({value:g} µH), tolerance: {tolerance}")
+            elif choice == "5":
+                value, tolerance = decode_bands(input("Bands: ").split(), 2)
+                print(f"Inductance: {inductance_uh(value)} ({value:g} µH), tolerance: {tolerance}")
+            else:
+                print("Choose a number from 0 to 5.")
+        except ValueError as error:
+            print(f"Input error: {error}")
+
+
+# ---------- Resistor networks ----------
+
+def split_top_level(text: str) -> list[str]:
+    parts, start, depth = [], 0, 0
+    for index, character in enumerate(text):
+        if character == "(":
+            depth += 1
+        elif character == ")":
+            depth -= 1
+            if depth < 0:
+                raise ValueError("There is an unmatched closing parenthesis.")
+        elif character == "," and depth == 0:
+            parts.append(text[start:index].strip())
+            start = index + 1
+    if depth != 0:
+        raise ValueError("There is an unmatched opening parenthesis.")
+    parts.append(text[start:].strip())
+    if any(not part for part in parts):
+        raise ValueError("Each group needs a resistance value.")
+    return parts
+
+
+def equivalent_resistance(expression: str) -> float:
+    expression = expression.strip().upper()
+    try:
+        value = float(expression)
+    except ValueError:
+        value = None
+    if value is not None:
+        if value <= 0:
+            raise ValueError("Every resistance must be greater than zero.")
+        return value
+    if len(expression) < 4 or expression[0] not in {"S", "P"} or expression[1] != "(" or expression[-1] != ")":
+        raise ValueError("Use a number, S(...), or P(...).")
+    values = [equivalent_resistance(part) for part in split_top_level(expression[2:-1])]
+    return sum(values) if expression[0] == "S" else 1 / sum(1 / value for value in values)
+
+
+def resistor_network() -> None:
+    print("Enter a circuit using S(...) for series and P(...) for parallel.")
+    print("Example: S(10, P(20, 30), 5)  (all values are in ohms)")
+    try:
+        result = equivalent_resistance(input("Circuit: "))
+        print(f"Equivalent resistance: {ohms(result)} ({result:.6g} Ω)")
+    except ValueError as error:
+        print(f"Input error: {error}")
+
+
+# ---------- LED resistor ----------
+
+def next_e12(value: float) -> float:
+    if value <= 0:
+        raise ValueError("The calculated resistor must be greater than zero.")
+    exponent = math.floor(math.log10(value))
+    candidates = [base * 10 ** decade for decade in range(exponent - 1, exponent + 3) for base in E12]
+    return min(candidate for candidate in candidates if candidate >= value)
+
+
+def previous_e12(value: float) -> float:
+    """Return the largest E12 value not above value (useful for BJT drive)."""
+    if value <= 0:
+        raise ValueError("The calculated resistor must be greater than zero.")
+    exponent = math.floor(math.log10(value))
+    candidates = [base * 10 ** decade for decade in range(exponent - 2, exponent + 2) for base in E12]
+    return max(candidate for candidate in candidates if candidate <= value)
+
+
+def suggested_power(power: float) -> float:
+    for rating in (0.125, 0.25, 0.5, 1, 2, 5, 10):
+        if rating >= power * 2:  # comfortable margin
+            return rating
+    return power * 2
+
+
+def one_led_resistor(supply: float, forward_voltage: float, current_ma: float) -> tuple[float, float, float, float]:
+    if supply <= forward_voltage:
+        raise ValueError("Supply voltage must be greater than the LED forward voltage.")
+    ideal = (supply - forward_voltage) / (current_ma / 1000)
+    standard = next_e12(ideal)  # rounds upward so current does not exceed the requested value
+    actual_current = (supply - forward_voltage) / standard * 1000
+    power = (supply - forward_voltage) ** 2 / standard
+    return ideal, standard, actual_current, power
+
+
+def led_calculator() -> None:
+    try:
+        count = int(positive_number("Number of LEDs: "))
+        connection = "single" if count == 1 else input("Connection (series/parallel): ").strip().lower()
+        if connection not in {"single", "series", "parallel"}:
+            raise ValueError("Choose series or parallel.")
+        same = input("Do all LEDs have the same forward voltage? (yes/no): ").strip().lower() in {"y", "yes"}
+        voltages = [positive_number("LED forward voltage (V): ")] * count if same else [
+            positive_number(f"LED {number} forward voltage (V): ") for number in range(1, count + 1)]
+        supply = positive_number("Supply voltage (V): ")
+        current = positive_number("Desired current per LED (mA): ")
+        if connection in {"single", "series"}:
+            ideal, standard, actual, power = one_led_resistor(supply, sum(voltages), current)
+            print(f"Total LED voltage: {sum(voltages):.3g} V")
+            print(f"Ideal resistor: {ohms(ideal)}; use {ohms(standard)} (E12, rounded up)")
+            print(f"Estimated LED current: {actual:.2f} mA")
+            print(f"Resistor dissipation: {power:.3g} W; choose at least {suggested_power(power):g} W")
+        else:
+            print("Use one resistor for each LED:")
+            for number, forward_voltage in enumerate(voltages, 1):
+                _, standard, actual, power = one_led_resistor(supply, forward_voltage, current)
+                print(f"  LED {number}: {ohms(standard)}, {actual:.2f} mA, at least {suggested_power(power):g} W")
+            print(f"Approximate total supply current: {current * count:.3g} mA")
+    except ValueError as error:
+        print(f"Input error: {error}")
+
+
+# ---------- RC circuits ----------
+
+def nearest_e12(value: float) -> float:
+    if value <= 0:
+        raise ValueError("Calculated component value must be greater than zero.")
+    exponent = math.floor(math.log10(value))
+    choices = [base * 10 ** decade for decade in range(exponent - 1, exponent + 2) for base in E12]
+    return min(choices, key=lambda candidate: abs(candidate - value))
+
+
+def rc_time_constant() -> None:
+    resistance = positive_number("Resistance R (Ω): ")
+    capacitor = positive_number("Capacitance C (F): ")
+    supply = positive_number("Supply voltage (V): ")
+    tau = resistance * capacitor
+    print(f"Time constant τ: {tau:.6g} s")
+    for percent in (63.2, 95, 99):
+        time = -tau * math.log(1 - percent / 100)
+        print(f"Charging to {percent:g}% ({supply * percent / 100:.4g} V): {time:.6g} s")
+    for remaining in (36.8, 5, 1):
+        time = -tau * math.log(remaining / 100)
+        print(f"Discharging to {remaining:g}% ({supply * remaining / 100:.4g} V): {time:.6g} s")
+    print(f"Practical near-full charge/discharge (5τ): {5 * tau:.6g} s")
+
+
+def filter_analyzer() -> None:
+    resistance = positive_number("Resistance R (Ω): ")
+    capacitor = positive_number("Capacitance C (F): ")
+    kind = input("Filter type (low/high): ").strip().lower()
+    test_frequency = positive_number("Test frequency (Hz): ")
+    if kind not in {"low", "high"}:
+        raise ValueError("Choose low or high.")
+    cutoff = 1 / (2 * math.pi * resistance * capacitor)
+    ratio = test_frequency / cutoff
+    gain = 1 / math.sqrt(1 + ratio ** 2) if kind == "low" else ratio / math.sqrt(1 + ratio ** 2)
+    print(f"Cutoff frequency: {cutoff:.6g} Hz")
+    print(f"Gain at {test_frequency:.6g} Hz: {gain:.4f} ({20 * math.log10(gain):.2f} dB)")
+
+
+def filter_designer() -> None:
+    target = positive_number("Target cutoff frequency (Hz): ")
+    capacitor = positive_number("Preferred capacitor C (F): ")
+    ideal = 1 / (2 * math.pi * target * capacitor)
+    standard = nearest_e12(ideal)
+    actual = 1 / (2 * math.pi * standard * capacitor)
+    print(f"Ideal R: {ohms(ideal)}")
+    print(f"Nearest E12 R: {ohms(standard)} → actual cutoff {actual:.6g} Hz ({(actual / target - 1) * 100:+.2f}%)")
+
+
+def delay_designer() -> None:
+    delay = positive_number("Required charging delay (s): ")
+    supply = positive_number("Supply voltage (V): ")
+    threshold = positive_number("Threshold voltage (V): ")
+    capacitor = positive_number("Preferred capacitor C (F): ")
+    if threshold >= supply:
+        raise ValueError("Threshold must be below the supply voltage.")
+    factor = -math.log(1 - threshold / supply)
+    ideal = delay / (capacitor * factor)
+    standard = nearest_e12(ideal)
+    actual = standard * capacitor * factor
+    print(f"Ideal R: {ohms(ideal)}")
+    print(f"Nearest E12 R: {ohms(standard)} → actual delay {actual:.6g} s")
+
+
+def rc_calculator() -> None:
+    while True:
+        print("\n--- RC Time Constant and Filter Calculator ---")
+        print("1. Time constant: charge and discharge times")
+        print("2. Low-pass or high-pass cutoff and gain")
+        print("3. Design a filter from target frequency")
+        print("4. Design a delay from target time")
+        print("0. Return to main menu")
+        choice = input("Choose: ").strip()
+        if choice == "0":
+            return
+        try:
+            if choice == "1": rc_time_constant()
+            elif choice == "2": filter_analyzer()
+            elif choice == "3": filter_designer()
+            elif choice == "4": delay_designer()
+            else: print("Choose a number from 0 to 4.")
+        except ValueError as error:
+            print(f"Input error: {error}")
+
+
+# ---------- Arduino load switches ----------
+
+def current_limit_ma(specs: str) -> float | None:
+    match = re.search(r"I_[CD]:\s*([\d.]+)\s*(mA|A)", specs)
+    if not match:
+        return None
+    value = float(match.group(1))
+    return value * 1000 if match.group(2) == "A" else value
+
+
+def choose_part(parts: list[str], components: dict) -> tuple[str, dict]:
+    available = [part for part in parts if part in components]
+    if not available:
+        raise ValueError("Those transistor entries are missing from components.json.")
+    for index, part in enumerate(available, 1):
+        print(f"{index}. {part} — {components[part]['name']}")
+    selected = int(input("Select part number: ")) - 1
+    return available[selected], components[available[selected]]
+
+
+def bjt_switch(components: dict) -> None:
+    part, info = choose_part(["BC547", "2N3904", "2N2222A"], components)
+    load_current = positive_number("Load current (mA): ")
+    pin_voltage = positive_number("Arduino pin voltage (V, normally 5): ")
+    if pin_voltage <= 0.7:
+        raise ValueError("Pin voltage must be greater than about 0.7 V for a BJT switch.")
+    ideal = (pin_voltage - 0.7) / ((load_current / 10) / 1000)  # forced gain of 10 for saturation
+    # Round downward so the base current still meets the conservative forced-gain target.
+    resistor = max(10.0, previous_e12(ideal))
+    base_current = (pin_voltage - 0.7) / resistor * 1000
+    print(f"\n{part}: {info['specs']}")
+    print(f"Base resistor: {ohms(resistor)} (calculated for forced gain of 10)")
+    print(f"Estimated Arduino-pin current: {base_current:.2f} mA")
+    maximum = current_limit_ma(info.get("specs", ""))
+    if base_current > 20:
+        print("Warning: this exceeds the usual 20 mA Arduino pin guideline. Use a logic-level MOSFET or a driver stage.")
+    if maximum and load_current > maximum:
+        print(f"Warning: load current exceeds this part's listed {maximum:g} mA collector rating.")
+    add_flyback_reminder()
+
+
+def rds_on_ohms(specs: str) -> float | None:
+    match = re.search(r"R_DS\(on\):\s*([\d.]+)\s*mOhms", specs)
+    return float(match.group(1)) / 1000 if match else None
+
+
+def mosfet_switch(components: dict) -> None:
+    part, info = choose_part(["IRLZ44N", "IRLB8721"], components)
+    load_current = positive_number("Load current (A): ")
+    pin_voltage = positive_number("Arduino pin voltage (V, normally 5 or 3.3): ")
+    resistance = rds_on_ohms(info.get("specs", ""))
+    print(f"\n{part}: {info['specs']}")
+    print("Use about 100–220 Ω in series with the gate and a 10 kΩ gate-to-GND pull-down.")
+    if resistance:
+        print(f"Estimated conduction heat using listed {resistance * 1000:g} mΩ RDS(on): {load_current ** 2 * resistance:.3g} W")
+    if pin_voltage < 3.3:
+        print("Warning: verify that the MOSFET fully turns on at your actual GPIO voltage in its datasheet.")
+    print("Keep Arduino GND connected to the load supply GND for a low-side switch.")
+    add_flyback_reminder()
+
+
+def add_flyback_reminder() -> None:
+    if input("Is the load a relay, motor, solenoid, or coil? (yes/no): ").strip().lower() in {"y", "yes"}:
+        print("Add a flyback diode a}
